@@ -261,16 +261,35 @@
   };
 
   window.startWrongDrill = function () {
-    if (getWrongQuestionIds().length === 0 && getUnmasteredIds(0).length === 0) {
+    const wrongIds = getWrongQuestionIds();
+    if (wrongIds.length === 0 && getUnmasteredIds(0).length === 0) {
       launchConfetti(80);
       alert(`Xuất sắc! Bạn đã thuộc 100% toàn bộ ${QUESTIONS.length} phần của cả 9 câu đề cương!`);
       return;
     }
+    // Reset graded display on wrong items so user can immediately re-attempt them
+    wrongIds.forEach(id => {
+      if (progress[id]) {
+        progress[id].graded = false;
+        delete progress[id].selectedDispIndices;
+        delete progress[id].optionsOrder;
+      }
+    });
+    saveProgress();
     buildDeck(-1);
     if (currentView !== "quiz") switchView("quiz");
   };
 
   window.restartCurrentDeck = function () {
+    const hasGradedInDeck = deck.some(id => progress[id]?.graded);
+    if (hasGradedInDeck) {
+      const ok = confirm(`Làm lại từ đầu toàn bộ ${deck.length} phần trong bộ đang chọn?\n(Tiến độ các câu khác vẫn được giữ nguyên)`);
+      if (!ok) return;
+      deck.forEach(id => {
+        delete progress[id];
+      });
+      saveProgress();
+    }
     buildDeck(activeTopic);
   };
 
@@ -295,17 +314,33 @@
   function loadCurrentQuestion() {
     if (deck.length === 0) return;
     const q = getQuestionById(deck[deckIdx]);
-    const rawIndices = q.options.map((_, i) => i);
-    currentOptionsOrder = document.getElementById("opt-shuffle-opts").checked
-      ? shuffleArray(rawIndices)
-      : rawIndices;
-    selectedIndices = new Set();
-    isGraded = false;
-    renderQuestion(true);
+    const saved = progress[q.id];
+
+    if (saved && saved.graded && Array.isArray(saved.optionsOrder) && saved.optionsOrder.length === q.options.length) {
+      currentOptionsOrder = [...saved.optionsOrder];
+      selectedIndices = new Set(saved.selectedDispIndices || []);
+      isGraded = true;
+      renderQuestion(true);
+      applyGradedView(q, false);
+    } else {
+      const rawIndices = q.options.map((_, i) => i);
+      currentOptionsOrder = document.getElementById("opt-shuffle-opts").checked
+        ? shuffleArray(rawIndices)
+        : rawIndices;
+      selectedIndices = new Set();
+      isGraded = false;
+      renderQuestion(true);
+    }
   }
 
   window.retryCurrentQuestion = function () {
     const q = getQuestionById(deck[deckIdx]);
+    if (progress[q.id]) {
+      progress[q.id].graded = false;
+      delete progress[q.id].selectedDispIndices;
+      delete progress[q.id].optionsOrder;
+      saveProgress();
+    }
     const rawIndices = q.options.map((_, i) => i);
     currentOptionsOrder = document.getElementById("opt-shuffle-opts").checked
       ? shuffleArray(rawIndices)
@@ -352,11 +387,7 @@
     document.getElementById("btn-grade").disabled = selectedIndices.size === 0;
   };
 
-  window.gradeCurrentQuestion = function () {
-    if (isGraded || selectedIndices.size === 0) return;
-    isGraded = true;
-
-    const q = getQuestionById(deck[deckIdx]);
+  function computeGradeMetrics(q) {
     let totalCorrect = 0;
     let pickedCorrect = 0;
     let pickedWrong = 0;
@@ -371,12 +402,73 @@
       if (isCorrect && !isPicked) missedCorrect++;
     });
 
-    const isPerfect = pickedCorrect === totalCorrect && pickedWrong === 0;
+    return {
+      totalCorrect,
+      pickedCorrect,
+      pickedWrong,
+      missedCorrect,
+      isPerfect: pickedCorrect === totalCorrect && pickedWrong === 0
+    };
+  }
+
+  function applyGradedView(q, isFreshSubmit = true) {
+    const { totalCorrect, pickedCorrect, pickedWrong, missedCorrect, isPerfect } = computeGradeMetrics(q);
+
+    const banner = document.getElementById("verdict-banner");
+    const vTitle = document.getElementById("verdict-title");
+    const vStats = document.getElementById("verdict-stats");
+    const vSub = document.getElementById("verdict-sub");
+
+    banner.className = "verdict " + (isPerfect ? "success" : pickedCorrect > 0 ? "warning" : "error");
+    if (isPerfect) {
+      vTitle.textContent = isFreshSubmit
+        ? "✓ Chính xác tuyệt đối! Đã đánh dấu Thuộc"
+        : "✓ Đáp án đã lưu — Chính xác tuyệt đối";
+      vStats.textContent = `Đúng ${pickedCorrect}/${totalCorrect} ý • 0 lỗi`;
+      vSub.textContent = "Bạn đã chọn đủ mọi ý đúng của phần này và tránh sạch toàn bộ bẫy. Bấm 'Làm lại phần này' nếu muốn luyện lại.";
+    } else if (pickedCorrect > 0) {
+      vTitle.textContent = isFreshSubmit
+        ? "⚠ Đúng một phần — Đã đưa vào Ôn câu sai"
+        : "⚠ Đáp án đã lưu — Đúng một phần";
+      vStats.textContent = `Đúng ${pickedCorrect}/${totalCorrect} • Thiếu ${missedCorrect} • Nhầm ${pickedWrong}`;
+      vSub.textContent = "Xem ngay các ý bỏ sót (vàng) và ý chọn nhầm (đỏ) bên dưới rồi bấm Làm lại phần này để thuộc ngay.";
+    } else {
+      vTitle.textContent = isFreshSubmit
+        ? "✕ Chưa chính xác — Đã đưa vào Ôn câu sai"
+        : "✕ Đáp án đã lưu — Chưa chính xác";
+      vStats.textContent = `Đúng 0/${totalCorrect} • Nhầm ${pickedWrong}`;
+      vSub.textContent = "Xem giải thích từng phương án và mẹo nhớ tự luận bên dưới rồi bấm Làm lại phần này.";
+    }
+
+    document.getElementById("tip-box").classList.remove("hidden");
+    document.getElementById("tip-text").textContent = q.essayTip;
+
+    document.getElementById("btn-grade").classList.add("hidden");
+    const btnNext = document.getElementById("btn-next");
+    btnNext.classList.remove("hidden");
+    btnNext.textContent = deckIdx < deck.length - 1 ? "Phần tiếp theo →" : "Xem tổng kết lượt học →";
+
+    // Always show Retry button on any graded question!
+    document.getElementById("btn-retry-single").classList.remove("hidden");
+
+    renderOptionsOnly(false);
+    renderStatusBadge(q);
+  }
+
+  window.gradeCurrentQuestion = function () {
+    if (isGraded || selectedIndices.size === 0) return;
+    isGraded = true;
+
+    const q = getQuestionById(deck[deckIdx]);
+    const { isPerfect } = computeGradeMetrics(q);
 
     const prev = progress[q.id] || { status: "unseen", attempts: 0 };
     progress[q.id] = {
       status: isPerfect ? "mastered" : "wrong",
-      attempts: prev.attempts + 1
+      attempts: prev.attempts + 1,
+      graded: true,
+      optionsOrder: [...currentOptionsOrder],
+      selectedDispIndices: [...selectedIndices]
     };
     saveProgress();
 
@@ -394,37 +486,7 @@
       }
     }
 
-    const banner = document.getElementById("verdict-banner");
-    const vTitle = document.getElementById("verdict-title");
-    const vStats = document.getElementById("verdict-stats");
-    const vSub = document.getElementById("verdict-sub");
-
-    banner.className = "verdict " + (isPerfect ? "success" : pickedCorrect > 0 ? "warning" : "error");
-    if (isPerfect) {
-      vTitle.textContent = "✓ Chính xác tuyệt đối! Đã đánh dấu Thuộc";
-      vStats.textContent = `Đúng ${pickedCorrect}/${totalCorrect} ý • 0 lỗi`;
-      vSub.textContent = "Bạn đã chọn đủ mọi ý đúng của phần này và tránh sạch toàn bộ bẫy.";
-    } else if (pickedCorrect > 0) {
-      vTitle.textContent = "⚠ Đúng một phần — Đã đưa vào Ôn câu sai";
-      vStats.textContent = `Đúng ${pickedCorrect}/${totalCorrect} • Thiếu ${missedCorrect} • Nhầm ${pickedWrong}`;
-      vSub.textContent = "Xem ngay các ý bỏ sót (vàng) và ý chọn nhầm (đỏ) bên dưới rồi bấm Làm lại phần này để thuộc ngay.";
-    } else {
-      vTitle.textContent = "✕ Chưa chính xác — Đã đưa vào Ôn câu sai";
-      vStats.textContent = `Đúng 0/${totalCorrect} • Nhầm ${pickedWrong}`;
-      vSub.textContent = "Xem giải thích từng phương án và mẹo nhớ tự luận bên dưới để nắm chắc phần này.";
-    }
-
-    document.getElementById("tip-box").classList.remove("hidden");
-    document.getElementById("tip-text").textContent = q.essayTip;
-
-    document.getElementById("btn-grade").classList.add("hidden");
-    const btnNext = document.getElementById("btn-next");
-    btnNext.classList.remove("hidden");
-    btnNext.textContent = deckIdx < deck.length - 1 ? "Phần tiếp theo →" : "Xem tổng kết lượt học →";
-    document.getElementById("btn-retry-single").classList.toggle("hidden", isPerfect);
-
-    renderOptionsOnly(false);
-    renderStatusBadge(q);
+    applyGradedView(q, true);
     renderSectionStepper();
     renderTopicStrip();
     updateHeaderStats();
@@ -546,7 +608,9 @@
     document.getElementById("btn-retry-single").classList.add("hidden");
     document.getElementById("btn-prev").disabled = deckIdx === 0;
 
-    renderOptionsOnly(withEntrance);
+    if (!isGraded) {
+      renderOptionsOnly(withEntrance);
+    }
     if (withEntrance) animateStageEntrance();
   }
 
