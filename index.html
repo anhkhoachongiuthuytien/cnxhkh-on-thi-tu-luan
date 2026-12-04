@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Tự Luận & Trắc Nghiệm — Chủ Nghĩa Xã Hội Khoa Học (ĐHQGHN)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="card header">
+      <div class="header-left">
+        <div class="eyebrow">
+          <span class="pill pill-primary">CNXHKH • 2 Tín chỉ • ĐHQGHN</span>
+          <span>60 mục nhỏ bám sát 9 Câu Tự luận • Chọn nhiều đáp án & Chấm ngay</span>
+        </div>
+        <h1 class="title">Hệ thống Vừa Học Thuộc — Vừa Làm Trắc Nghiệm Tự Luận</h1>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Đã thuộc</div>
+          <div id="stat-mastered" class="stat-val success">0/60</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chuỗi đúng</div>
+          <div id="stat-streak" class="stat-val primary">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Phiên này</div>
+          <div id="stat-session" class="stat-val">0/0</div>
+        </div>
+        <button id="btn-theme" class="btn btn-sm" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">🌙 Tối</button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION & TOPIC STRIP -->
+    <section class="card controls">
+      <div class="controls-top">
+        <div class="tab-group">
+          <button id="tab-quiz" class="tab-btn active" onclick="switchView('quiz')">🧠 Vừa học vừa làm</button>
+          <button id="tab-essay" class="tab-btn" onclick="switchView('essay')">📖 Học dàn ý 9 Câu (Che từ khóa)</button>
+          <button id="tab-dashboard" class="tab-btn" onclick="switchView('dashboard')">📊 Tiến độ 9 Câu</button>
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="btn-drill-wrong" class="btn btn-sm btn-warning" onclick="startWrongDrill()">
+            🔁 Ôn câu sai (<span id="wrong-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic selector -->
+      <div id="topic-strip" class="topic-strip"></div>
+
+      <!-- Settings -->
+      <div class="settings-row">
+        <div class="toggles">
+          <label class="toggle-label" title="Mở sẵn khung tóm tắt mục đề cương ngay phía trên mỗi câu hỏi để nhẩm thuộc trước khi làm">
+            <input id="opt-study-mode" type="checkbox" checked onchange="onSettingsChange()" />
+            <span>Mở sẵn lý thuyết mục này (Vừa học vừa làm)</span>
+          </label>
+          <label class="toggle-label">
+            <input id="opt-hint" type="checkbox" checked onchange="onSettingsChange()" />
+            <span>Hiện số đáp án đúng</span>
+          </label>
+          <label class="toggle-label">
+            <input id="opt-shuffle-opts" type="checkbox" checked onchange="onSettingsChange()" />
+            <span>Trộn đáp án</span>
+          </label>
+          <label class="toggle-label">
+            <input id="opt-shuffle-q" type="checkbox" onchange="onSettingsChange(true)" />
+            <span>Trộn câu hỏi</span>
+          </label>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="restartCurrentDeck()">Làm lại bộ này</button>
+          <button class="btn btn-sm btn-danger" onclick="confirmResetProgress()">Xóa tiến độ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: STUDY + MULTIPLE-SELECT QUIZ -->
+    <main id="view-quiz" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <strong id="deck-label">Đang ôn: Tất cả 9 câu</strong>
+          <span id="q-counter">Mục 1 / 60</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <section id="quiz-card" class="card quiz-card">
+        <!-- Badges -->
+        <div class="q-meta">
+          <div class="q-meta-left">
+            <span id="q-topic-badge" class="pill pill-primary"></span>
+            <span id="q-section-badge" class="pill pill-neutral"></span>
+            <span id="q-status-badge" class="pill pill-neutral"></span>
+          </div>
+          <span id="q-hint-badge" class="pill pill-neutral"></span>
+        </div>
+
+        <!-- STEP 1: MICRO-STUDY PANEL (VỪA HỌC THUỘC) -->
+        <div id="study-panel" class="study-panel">
+          <div class="study-header">
+            <div class="study-header-title">
+              <span>📖 Bước 1: Nhẩm thuộc nhanh nội dung mục này trước khi chọn</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="btn-cloze-q" class="btn btn-sm" onclick="toggleQuestionCloze()">🙈 Che từ khóa để tự nhẩm</button>
+              <button id="btn-toggle-study" class="btn btn-sm" onclick="toggleStudyCollapse()">Ẩn lý thuyết để tự làm</button>
+            </div>
+          </div>
+          <div id="study-body" class="study-body"></div>
+        </div>
+
+        <!-- STEP 2: QUESTION STEM & OPTIONS -->
+        <h2 id="q-stem" class="q-stem"></h2>
+
+        <!-- Instant Verdict Banner -->
+        <div id="verdict-banner" class="verdict hidden">
+          <div class="verdict-top">
+            <div id="verdict-title" class="verdict-title"></div>
+            <div id="verdict-stats" class="verdict-stats"></div>
+          </div>
+          <p id="verdict-sub" class="verdict-sub"></p>
+        </div>
+
+        <!-- Options -->
+        <div id="options-list" class="options-list"></div>
+
+        <!-- Essay Writing Tip (revealed after grading) -->
+        <div id="tip-box" class="tip-box hidden">
+          <div class="tip-title">✍️ Mẹo nhớ nhanh để viết bài tự luận mục này</div>
+          <p id="tip-text" class="tip-text"></p>
+        </div>
+
+        <!-- Footer -->
+        <div class="quiz-footer">
+          <div class="kbd-hint">
+            Phím tắt: <kbd>1</kbd>–<kbd>6</kbd> chọn ý • <kbd>H</kbd> ẩn/hiện lý thuyết • <kbd>Enter</kbd> chấm / câu tiếp
+          </div>
+          <div class="actions">
+            <button id="btn-prev" class="btn" onclick="prevQuestion()">← Trước</button>
+            <button id="btn-retry-single" class="btn btn-warning hidden" onclick="retryCurrentQuestion()">Làm lại câu này</button>
+            <button id="btn-grade" class="btn btn-primary" onclick="gradeCurrentQuestion()">Chấm ngay</button>
+            <button id="btn-next" class="btn btn-primary hidden" onclick="nextQuestion()">Mục tiếp theo →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Session Summary -->
+      <section id="summary-card" class="card quiz-card hidden">
+        <div>
+          <span class="pill pill-success">Hoàn thành lượt ôn</span>
+          <h2 style="margin:8px 0 4px; font-size:20px;">Tổng kết phiên học</h2>
+          <p id="summary-desc" style="margin:0; color:var(--muted); font-size:14px;"></p>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat-box" style="padding:12px;">
+            <div class="stat-label">Đúng tuyệt đối (Thuộc)</div>
+            <div id="sum-perfect" class="stat-val success" style="font-size:20px;">0</div>
+          </div>
+          <div class="stat-box" style="padding:12px;">
+            <div class="stat-label">Chưa đạt 100%</div>
+            <div id="sum-missed" class="stat-val" style="font-size:20px; color:var(--error);">0</div>
+          </div>
+          <div class="stat-box" style="padding:12px;">
+            <div class="stat-label">Tỉ lệ thuộc lượt này</div>
+            <div id="sum-acc" class="stat-val primary" style="font-size:20px;">0%</div>
+          </div>
+        </div>
+
+        <div id="summary-missed-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:4px;">
+          <button id="btn-sum-drill" class="btn btn-primary" onclick="startWrongDrill()">🔁 Ôn lại ngay các mục chưa thuộc</button>
+          <button class="btn" onclick="restartCurrentDeck()">Làm lại bộ này</button>
+          <button class="btn" onclick="switchView('dashboard')">📊 Xem tiến độ 9 Câu</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: FULL ESSAY OUTLINE & CLOZE TRAINER -->
+    <section id="view-essay" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card" style="padding:16px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 style="margin:0; font-size:17px;">📖 Luyện thuộc lòng Dàn ý Tự luận (Chế độ Che Từ Khóa)</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">Chọn 1 trong 9 câu bên trên, bấm "Che toàn bộ từ khóa" rồi đọc nhẩm thành tiếng — chạm vào ô bị che để kiểm tra, sau đó bấm làm trắc nghiệm ngay!</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-essay-cloze-all" class="btn btn-sm" onclick="toggleEssayClozeAll()">🙈 Che toàn bộ từ khóa</button>
+          <button id="btn-essay-practice" class="btn btn-sm btn-primary" onclick="practiceCurrentEssayTopic()">Làm trắc nghiệm Câu này →</button>
+        </div>
+      </div>
+      <div id="essay-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <!-- VIEW 3: DASHBOARD -->
+    <section id="view-dashboard" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card" style="padding:16px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 style="margin:0; font-size:17px;">📊 Bản đồ thuộc lòng 9 Câu Đề cương CNXHKH</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">Một mục chỉ được tính "Đã thuộc" khi chọn đúng 100% các đáp án đúng và không dính bất kỳ bẫy nào.</p>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="selectTopic(0); switchView('quiz');">Ôn tổng hợp 60 mục</button>
+      </div>
+      <div id="dashboard-grid" class="dash-grid"></div>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
