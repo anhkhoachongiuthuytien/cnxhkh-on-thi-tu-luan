@@ -13,7 +13,7 @@
       <div class="header-left">
         <div class="eyebrow">
           <span class="pill pill-primary">CNXHKH • 2 Tín chỉ • ĐHQGHN</span>
-          <span>60 mục nhỏ bám sát 9 Câu Tự luận • Chọn nhiều đáp án & Chấm ngay</span>
+          <span>70 phần nhỏ chia 1–1 theo đúng từng mục của 9 Câu Tự luận • Chọn nhiều đáp án & Chấm ngay</span>
         </div>
         <h1 class="title">Hệ thống Vừa Học Thuộc — Vừa Làm Trắc Nghiệm Tự Luận</h1>
       </div>
@@ -21,7 +21,7 @@
       <div class="stats-row">
         <div class="stat-box">
           <div class="stat-label">Đã thuộc</div>
-          <div id="stat-mastered" class="stat-val success">0/60</div>
+          <div id="stat-mastered" class="stat-val success">0/70</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Chuỗi đúng</div>
@@ -85,13 +85,16 @@
     <main id="view-quiz" style="display:flex; flex-direction:column; gap:12px;">
       <div class="progress-wrap">
         <div class="progress-meta">
-          <strong id="deck-label">Đang ôn: Tất cả 9 câu</strong>
-          <span id="q-counter">Mục 1 / 60</span>
+          <strong id="deck-label">Đang ôn: Câu 1</strong>
+          <span id="q-counter">Phần 1 / 6</span>
         </div>
         <div class="progress-track">
           <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
         </div>
       </div>
+
+      <!-- Per-Section Stepper Strip -->
+      <div id="section-stepper" class="section-stepper"></div>
 
       <section id="quiz-card" class="card quiz-card">
         <!-- Badges -->
@@ -208,7 +211,7 @@
           <h2 style="margin:0; font-size:17px;">📊 Bản đồ thuộc lòng 9 Câu Đề cương CNXHKH</h2>
           <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">Một mục chỉ được tính "Đã thuộc" khi chọn đúng 100% các đáp án đúng và không dính bất kỳ bẫy nào.</p>
         </div>
-        <button class="btn btn-sm btn-primary" onclick="selectTopic(0); switchView('quiz');">Ôn tổng hợp 60 mục</button>
+        <button class="btn btn-sm btn-primary" onclick="selectTopic(0); switchView('quiz');">Ôn tổng hợp 70 phần</button>
       </div>
       <div id="dashboard-grid" class="dash-grid"></div>
     </section>

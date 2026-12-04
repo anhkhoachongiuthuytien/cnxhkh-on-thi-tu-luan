@@ -1,18 +1,25 @@
 # Ôn Thi Tự Luận & Trắc Nghiệm — Chủ Nghĩa Xã Hội Khoa Học (ĐHQGHN)
 
-Hệ thống web tương tác giúp **vừa học thuộc lòng dàn ý tự luận — vừa luyện trắc nghiệm chọn nhiều đáp án và chấm ngay từng câu**, phủ kín **100% nội dung 9 câu hỏi ôn tập** môn Chủ nghĩa xã hội khoa học (2 tín chỉ — Sinh viên ĐHQGHN).
+🌐 **Trang học trực tuyến (GitHub Pages):** https://anhkhoachongiuthuytien.github.io/cnxhkh-on-thi-tu-luan/
 
-## Tính năng nổi bật
+Hệ thống web tương tác giúp **vừa học thuộc lòng dàn ý tự luận — vừa luyện trắc nghiệm chọn nhiều đáp án và chấm ngay từng phần**, tách chuẩn **70 phần 1–1** bám sát toàn bộ 9 câu hỏi ôn tập môn Chủ nghĩa xã hội khoa học (2 tín chỉ — Sinh viên ĐHQGHN), **không gộp, không cắt xén**.
 
-- **60 mục học nhỏ chia 1–1 theo từng ý đề cương (Câu 1 → Câu 9):** Không dồn cả bài dài gây quá tải, mỗi mục bám sát đúng cấu trúc từng gạch đầu dòng cần viết khi thi tự luận.
-- **Chế độ Vừa học thuộc — Vừa làm bài:**
-  - **Bước 1:** Xem nhanh tóm tắt đúng mục đang làm, có nút **🙈 Che từ khóa để tự nhẩm** (chạm từng ô bị che để kiểm tra trí nhớ) và **Ẩn lý thuyết** trước khi chọn.
-  - **Bước 2:** Làm câu hỏi **chọn nhiều đáp án** kèm các phương án bẫy dễ nhầm (nhầm mục, nhầm số liệu, nhầm Điều luật, nhầm Cương lĩnh 1991/2011...).
-  - **Chấm ngay lập tức:** Hiển thị rõ từng phương án (`✓ Chọn đúng`, `⚠ Bỏ sót ý đúng`, `✕ Chọn nhầm bẫy`, `Đã loại đúng`), giải thích chi tiết và **Mẹo nhớ nhanh để viết tự luận**.
-- **Tab 📖 Học dàn ý 9 Câu (Che từ khóa):** Xem khung sườn chuẩn từng Câu tự luận + che toàn bộ từ khóa quan trọng để đọc nhẩm thành tiếng.
-- **Khoanh vùng câu sai (`🔁 Ôn câu sai`) & Bản đồ tiến độ (`📊 Tiến độ 9 Câu`):** Lưu tự động trên trình duyệt (`localStorage`), chỉ đánh dấu **Đã thuộc** khi đạt đúng 100% đáp án của mục đó.
-- **Hỗ trợ điện thoại & máy tính, giao diện Sáng / Tối, phím tắt (`1`–`6`, `H`, `Enter`).**
+## Cấu trúc 70 phần chuẩn theo từng mục đề cương
 
-## Chạy cục bộ
+| Câu | Nội dung chính | Số phần tách riêng |
+|---|---|---|
+| **Câu 1** | Sứ mệnh lịch sử của GCCN; điều kiện khách quan & nhân tố chủ quan | **6 phần** (Khái niệm & SMLS tổng quát; 3 nội dung KT/CT-XH/VH-TT; ĐK khách quan; Nhân tố chủ quan) |
+| **Câu 2** | Đặc điểm và SMLS của GCCN Việt Nam | **7 phần** (Khái niệm; ĐĐ lịch sử; Biến đổi hiện nay; 3 nội dung SMLS; Phương hướng hiện nay) |
+| **Câu 3** | Tính tất yếu, đặc điểm TKQĐ; đặc điểm & thực chất TKQĐ ở VN | **7 phần** (Tính tất yếu; tách riêng 4 lĩnh vực KT/CT/TT-VH/XH; Đặc điểm VN; Thực chất bỏ qua TBCN) |
+| **Câu 4** | Đặc trưng CNXH (Mác–Lênin) & Mô hình CNXH Việt Nam (Cương lĩnh 2011) | **6 phần** (Khái niệm; 6 ĐT Mác–Lênin [1–3, 4–6]; 8 ĐT Cương lĩnh 2011 [1–4, 5–8]; Liên hệ phương hướng) |
+| **Câu 5** | Bản chất dân chủ XHCN & Đặc điểm NNPQ XHCN Việt Nam | **6 phần** (Khái niệm; 3 bản chất CT/KT/VH-TT; 6 đặc điểm NNPQ XHCN [1–3, 4–6]) |
+| **Câu 6** | Tính tất yếu & nội dung liên minh giai cấp, tầng lớp | **6 phần** (Tất yếu CT; Tất yếu KT; Cơ cấu 6 lực lượng VN; 3 nội dung KT/CT/VH-XH) |
+| **Câu 7** | Cương lĩnh dân tộc; đặc điểm & chính sách dân tộc VN | **12 phần** (Khái niệm & 2 xu hướng; 3 nội dung Cương lĩnh tách riêng; 6 ĐĐ VN [1–3, 4–6]; NQ 24-NQ/TW; 5 lĩnh vực chính sách tách riêng) |
+| **Câu 8** | Nguyên tắc tôn giáo; đặc điểm & chính sách tôn giáo VN | **8 phần** (Bản chất & 3 nguồn gốc; NT 1–2; NT 3 Chính trị vs Tư tưởng tách riêng; NT 4–5; 6 ĐĐ VN [1–3, 4–6]; 6 chính sách [1–3, 4–6]) |
+| **Câu 9** | Cơ sở xây dựng gia đình & Sự biến đổi gia đình Việt Nam | **12 phần** (Khái niệm; 4 cơ sở tách riêng; 5 yếu tố & Quy mô kết cấu; 4 chức năng tách riêng từng cái; 2 nhóm quan hệ tách riêng) |
 
-Chỉ cần mở trực tiếp file `index.html` trên trình duyệt (không cần cài đặt thư viện hay máy chủ build).
+## Cách học hiệu quả trên hệ thống
+
+1. **Vừa học thuộc — Vừa làm bài (Tab 1):** Chọn Câu muốn ôn → bấm vào từng phần nhỏ trên thanh phần → đọc nhẩm nhanh khung lý thuyết (bấm **🙈 Che từ khóa** để tự nhẩm) → bấm **Ẩn lý thuyết** → chọn nhiều đáp án & bấm **Chấm ngay** để kiểm tra lập tức từng ý đúng/thiếu/bẫy.
+2. **Học dàn ý tự luận toàn Câu (Tab 2):** Xem khung sườn chuẩn bài viết + bấm **Che toàn bộ từ khóa** để đọc nhẩm thành tiếng.
+3. **Ôn câu sai (`🔁 Ôn câu sai`) & Tiến độ (Tab 3):** Chỉ khi chọn đúng 100% đáp án của một phần mới đánh dấu **Đã thuộc ✓**, tự động lưu trên trình duyệt (`localStorage`).

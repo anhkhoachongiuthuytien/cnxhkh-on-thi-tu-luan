@@ -1,6 +1,6 @@
 (() => {
   const { topics: TOPICS, questions: QUESTIONS } = window.CNXHKH_DATA;
-  const STORAGE_KEY = "cnxhkh_essay_quiz_v2";
+  const STORAGE_KEY = "cnxhkh_essay_quiz_v3";
   const THEME_KEY = "cnxhkh_theme_v2";
 
   let progress = loadProgress(); // { [qId]: { status: 'mastered' | 'wrong', attempts: number } }
@@ -170,12 +170,39 @@
   window.startWrongDrill = function () {
     const wrongIds = getWrongQuestionIds();
     if (wrongIds.length === 0 && getUnmasteredIds(0).length === 0) {
-      alert("Xuất sắc! Bạn đã thuộc 100% toàn bộ 60 mục của cả 9 câu đề cương!");
+      alert(`Xuất sắc! Bạn đã thuộc 100% toàn bộ ${QUESTIONS.length} phần của cả 9 câu đề cương!`);
       return;
     }
     buildDeck(-1);
     if (currentView !== "quiz") switchView("quiz");
   };
+
+  window.jumpToDeckIndex = function (idx) {
+    if (idx < 0 || idx >= deck.length) return;
+    deckIdx = idx;
+    document.getElementById("summary-card").classList.add("hidden");
+    document.getElementById("quiz-card").classList.remove("hidden");
+    loadCurrentQuestion();
+  };
+
+  function renderSectionStepper() {
+    const el = document.getElementById("section-stepper");
+    if (!el) return;
+    if (activeTopic === 0) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    el.innerHTML = deck.map((id, idx) => {
+      const q = getQuestionById(id);
+      const st = progress[id]?.status;
+      const isCur = idx === deckIdx;
+      const cls = isCur ? "current" : st === "mastered" ? "mastered" : st === "wrong" ? "wrong" : "";
+      const mark = st === "mastered" ? "✓ " : st === "wrong" ? "⚠ " : "";
+      const label = activeTopic === -1 ? `C${q.topic} • ${q.shortSection}` : `${idx + 1}. ${q.shortSection}`;
+      return `<button class="sec-chip ${cls}" onclick="jumpToDeckIndex(${idx})" title="${escapeHtml(q.section)}">${mark}${escapeHtml(label)}</button>`;
+    }).join("");
+  }
 
   window.restartCurrentDeck = function () {
     buildDeck(activeTopic);
@@ -304,6 +331,7 @@
 
     renderOptionsOnly();
     renderStatusBadge(q);
+    renderSectionStepper();
     renderTopicStrip();
     updateHeaderStats();
   };
@@ -386,12 +414,12 @@
     const showHint = document.getElementById("opt-hint").checked;
 
     const deckLabel = activeTopic === 0
-      ? "Đang ôn: Toàn bộ 9 Câu Đề cương (60 mục)"
+      ? `Đang ôn: Toàn bộ 9 Câu Đề cương (${QUESTIONS.length} phần)`
       : activeTopic === -1
-        ? "Chế độ khoanh vùng: Ôn lại các mục sai / chưa thuộc"
+        ? `Chế độ khoanh vùng: Ôn lại các phần sai / chưa thuộc (${deck.length} phần)`
         : `Đang ôn: ${topicObj.short} — ${topicObj.title}`;
     document.getElementById("deck-label").textContent = deckLabel;
-    document.getElementById("q-counter").textContent = `Mục ${deckIdx + 1} / ${deck.length}`;
+    document.getElementById("q-counter").textContent = `Phần ${deckIdx + 1} / ${deck.length}`;
     document.getElementById("progress-fill").style.width = `${Math.round((deckIdx / deck.length) * 100)}%`;
 
     document.getElementById("q-topic-badge").textContent = topicObj.short;
@@ -403,6 +431,7 @@
     document.getElementById("q-stem").textContent = q.stem;
     renderStatusBadge(q);
     renderStudyPanel();
+    renderSectionStepper();
 
     document.getElementById("verdict-banner").classList.add("hidden");
     document.getElementById("tip-box").classList.add("hidden");
