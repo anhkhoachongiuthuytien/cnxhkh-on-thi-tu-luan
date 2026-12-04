@@ -1,6 +1,6 @@
 (() => {
   const { topics: TOPICS, questions: QUESTIONS } = window.CNXHKH_DATA;
-  const STORAGE_KEY = "cnxhkh_essay_quiz_v3";
+  const STORAGE_KEY = "cnxhkh_essay_quiz_v4";
   const THEME_KEY = "cnxhkh_theme_v3";
 
   let progress = loadProgress();
@@ -642,7 +642,7 @@
   function renderOptionsOnly(withStagger = true) {
     const q = getQuestionById(deck[deckIdx]);
     const container = document.getElementById("options-list");
-    const letters = ["A", "B", "C", "D", "E", "F"];
+    const letters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
 
     container.innerHTML = currentOptionsOrder.map((origIdx, dispIdx) => {
       const opt = q.options[origIdx];
@@ -860,11 +860,16 @@
     if (currentView !== "quiz") return;
     if (document.getElementById("quiz-card").classList.contains("hidden")) return;
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     const num = parseInt(e.key, 10);
+    const letterIdx = "abcdefghijkl".indexOf(e.key.toLowerCase());
     if (!isNaN(num) && num >= 1 && num <= currentOptionsOrder.length && !isGraded) {
       e.preventDefault();
       window.toggleOption(num - 1);
+    } else if (letterIdx >= 0 && letterIdx < currentOptionsOrder.length && !isGraded) {
+      e.preventDefault();
+      window.toggleOption(letterIdx);
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (!isGraded && selectedIndices.size > 0) {
